@@ -1,0 +1,53 @@
+{
+  "name": "rubber-band-js",
+  "version": "0.1.0",
+  "description": "Type-safe WebAssembly bindings for Rubber Band audio time-stretching and pitch-shifting",
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "packageManager": "npm@10.8.2",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "native/VERSION",
+    "native/rubberband",
+    "scripts/build-native.mjs",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_LICENSES.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker/index.d.ts",
+      "import": "./dist/worker/index.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build:native": "node scripts/build-native.mjs",
+    "build:ts": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "build": "npm run clean && npm run build:native && npm run build:ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:browser": "playwright test",
+    "pack:check": "npm pack --dry-run",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@types/node": "22.15.34",
+    "typescript": "5.8.3",
+    "vitest": "^3.2.7"
+  }
+}

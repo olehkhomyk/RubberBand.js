@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - uses: mymindstorm/setup-emsdk@v16
+        with:
+          version: 6.0.2
+          actions-cache-folder: .cache/emsdk
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - run: npm run pack:check
+
+  browser:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - uses: mymindstorm/setup-emsdk@v16
+        with:
+          version: 6.0.2
+          actions-cache-folder: .cache/emsdk
+      - run: npm ci
+      - run: npm run build
+      - run: npm pack
+      - run: npm ci --prefix examples/vite-react
+      - run: npm install --prefix examples/vite-react ../../rubber-band-js-0.1.0.tgz
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
